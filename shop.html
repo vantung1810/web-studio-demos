@@ -1,0 +1,39 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="ui.css"><title>Nếp Studio • Gốm thủ công</title>
+<style>
+body{--ink:#303527;--bg:#faf8f2}.brand{font: bold 34px Georgia;letter-spacing:-2px}.brand span{font: 12px Arial;letter-spacing:.21em}.hero{background:#ebe6d9;border-radius:4px}.copy{padding:8% 0 8% 12%}.copy small{color:#8c492a}.art{position:relative}.art button{background:var(--bg);width:46px;height:46px;border-radius:100%;padding:0;font-size:21px}.art .row{position:absolute;right:6%;bottom:5%}.art svg{animation:enter .5s ease-out}.swatch{display:flex;gap:12px;align-items:center;margin-bottom:26px}.swatch button{border-radius:100%;height:29px;width:29px;border:3px solid #ebe6d9;padding:0}.swatch button[aria-pressed=true]{outline:1px solid}.swatch span{font-size:14px}article svg{background:#eee9de;transition:.5s}article:hover svg{transform:scale(1.04)}article .view{padding:0;border:0;width:100%;overflow:hidden;border-radius:4px}article .row{margin:12px 0}article h3{font:26px Times New Roman}#lines section{padding:14px 0;border-bottom:1px solid #8886}#lines button{padding:6px 14px}#cart{margin:0 0 0 auto;height:100dvh;max-height:none;border-radius:0}#cart .cta{width:100%;margin-top:24px}@keyframes enter{from{opacity:.35;transform:translateX(12px)}}@media(max-width:780px){.copy{padding:26px 22px 0}.hero h1{font-size:48px}.art .row{bottom:2%}.art button{width:36px;height:36px}.brand{font-size:26px}}
+</style>
+<header><a class="brand" href="index.html">nếp. <span>STUDIO</span></a><nav><a href="#gallery">Bộ sưu tập</a><a href="#story">Chuyện men gốm</a></nav><button class="pill" onclick="cart.showModal()">Giỏ hàng (​<span id="qty">0</span>)</button></header>
+<main><div class="hero" id="story"><div class="copy"><small>Gốm thủ công &nbsp; / &nbsp; 01 — 03</small><h1 id="title"></h1><p id="intro"></p><div id="tones" class="swatch"></div><button class="cta" id="buy"></button></div><div class="art"><div id="scene"></div><div class="row"><button aria-label="Mẫu trước" onclick="pick(current+2)">←</button><button aria-label="Mẫu sau" onclick="pick(current+1)">→</button></div></div></div>
+<div class="row section" id="gallery"><h2>Bộ sưu tập Đất & Nước</h2><select aria-label="Sắp xếp" id="sort" onchange="galleryView()"><option value="1">Giá tăng dần</option><option value="-1">Giá giảm dần</option></select></div>
+<div class="grid" id="products"></div></main>
+<dialog id="cart"><div class="row"><h2>Giỏ hàng</h2><button class="close" aria-label="Đóng" onclick="cart.close()">×</button></div><div id="lines"></div><output id="total"></output><p>Bản trải nghiệm không thu tiền hay gửi đơn hàng.</p><button class="cta" onclick="cart.close()">Tiếp tục chọn</button></dialog>
+<footer>© Nếp Studio · Dự án mẫu có AI hỗ trợ<a href="index.html">Xem các dự án khác ↗</a></footer>
+<script>
+const goods=[['Bình Mây',280,'Dáng tròn, cổ hẹp, vừa một nhành lá. Thử ba màu men để chọn sắc hợp với góc nhà bạn.'],['Tách Sương',145,'Miệng tách rộng, quai tròn và thành dày cho một buổi sáng chậm bên tách trà.'],['Lọ Sóng',360,'Thân cao với những đường gân mảnh, dành cho một bó hoa nhỏ trên bàn ăn.']]
+const glaze=[['Đất nung','#b85c39'],['Rêu non','#798465'],['Biển sâu','#41647b']],colors=[0,1,2],money=n=>Number(n*1000).toLocaleString('vi-VN')+' ₫'
+let current=0,bag={}
+try{bag=JSON.parse(localStorage.nepBag||'{}')}catch{}
+function pot(i,c,k,hero=false){
+const [path,w,y]=[['M-54 58L-53 119C-54 152 -174 148 -163 275Q-159 354 -84 384Q0 399 84 384Q159 354 163 275C174 148 54 152 53 119L54 58Z',54,58],['M-133 173Q-132 364 -77 384Q0 398 77 384Q132 364 133 173Z',133,173],['M-66 28L-48 104Q-43 122 -91 166C-170 242 -95 302 -86 382Q0 402 86 382C95 302 170 242 91 166Q43 122 48 104L66 28Z',66,28]][i]
+let id='v'+k,col=glaze[c][1]
+return `<svg viewBox="0 0 640 492" role="img" aria-label="${goods[i][0]} men ${glaze[c][0]}"><defs>
+<linearGradient id="${id}"><stop stop-color="#140800" stop-opacity=".24"/><stop offset=".23" stop-color="#fff4dd" stop-opacity=".36"/><stop offset=".49" stop-color="#fff" stop-opacity=".03"/><stop offset=".91" stop-color="#210e00" stop-opacity=".53"/><stop offset="1" stop-color="#210e00" stop-opacity=".37"/></linearGradient>
+<filter id="grain${id}"><feTurbulence baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter><clipPath id="cut${id}"><path d="${path}"/></clipPath>
+</defs>${hero?'<path fill="#dbd2bd" d="M132 490V235a194 194 0 0 1 388 0v255Z"/><path fill="#fff" opacity=".22" d="M0 310L640 14V90L0 386ZM0 417L640 121V260L140 492H0Z"/><path fill="#d6c6ac" d="M0 370H640V492H0Z"/>':''}
+<g transform="translate(308 14)"><ellipse cx="44" cy="381" rx="202" ry="25" opacity=".14"/><ellipse cy="384" rx="96" ry="13" opacity=".32"/>
+${i===1?'<ellipse cx="146" cy="252" rx="54" ry="62" fill="none" stroke="'+col+'" stroke-width="30"/>':''}
+<path fill="${col}" d="${path}"/><g clip-path="url(#cut${id})"><rect x="-200" width="400" height="400" filter="url(#grain${id})" opacity=".46"/>
+${Array.from({length:52},(_,j)=>`<path d="M-180 ${j*7+49}q180 36 360 0" fill="none" stroke="#381600" opacity=".1"/>`).join('')}
+<path d="M-180 260Q-65 175 0 257T180 235V310Q80 370 0 290T-180 309Z" fill="#f6dcac" opacity=".88"/>
+<rect x="-180" width="360" height="400" fill="url(#${id})"/></g>
+<ellipse cy="${y}" rx="${w}" ry="${w/6}" fill="#33261e" stroke="${col}" stroke-width="6"/></g></svg>`}
+function pick(i){current=i%3;let n=current,c=colors[n]
+document.querySelector('.copy small').textContent='Gốm thủ công　 /　0'+(n+1)+' — 03'
+document.getElementById('title').textContent=goods[n][0];intro.textContent=goods[n][2]
+tones.innerHTML=glaze.map(([name,color],j)=>`<button aria-label="${name}" aria-pressed="${j===c}" style="background:${color}" onclick="colors[${n}]=${j};pick(${n})"></button>`).join('')+'<span>Men '+glaze[c][0]+'</span>'
+scene.innerHTML=pot(n,c,9,true);buy.textContent='Thêm vào giỏ  ·  '+money(goods[n][1]);buy.onclick=()=>{change(n*3+c,1);cart.showModal()};galleryView()}
+function galleryView(){products.innerHTML=[0,1,2].sort((a,b)=>(goods[a][1]-goods[b][1])*sort.value).map(i=>`<article><button class="view" onclick="pick(${i});window.scrollTo(0,0)">${pot(i,colors[i],i)}</button><div class="row"><h3>${goods[i][0]}</h3>${money(goods[i][1])}</div></article>`).join('')}
+function change(k,d){if(d){bag[k]=(bag[k]||0)+d;if(bag[k]<=0)delete bag[k];try{localStorage.nepBag=JSON.stringify(bag)}catch{}}
+let sum=0,count=0;lines.innerHTML=Object.entries(bag).map(([key,n])=>{let [name,p]=goods[Math.floor(key/3)];count+=n;sum+=p*n;return `<section><h3>${name} · ${glaze[key%3][0]}</h3><div class="row"><button aria-label="Bớt" onclick="change(${key},-1)">−</button>${n}<button aria-label="Thêm" onclick="change(${key},1)">+</button>${money(n*p)}</div></section>`}).join('')||'<p>Giỏ hàng còn trống.</p>';qty.textContent=count;total.textContent='Tổng cộng　'+money(sum)}
+pick(0);change(0,0)
+</script></html>
